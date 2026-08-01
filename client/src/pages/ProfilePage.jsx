@@ -14,6 +14,7 @@ const ProfilePage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
     if(!selectedImg) {
       await updateProfile({fullName: name, bio});
       navigate('/');

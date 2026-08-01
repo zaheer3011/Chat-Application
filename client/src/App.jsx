@@ -13,7 +13,7 @@ const App = () => {
 
   return (
     <div className="bg-[url('./src/assets/bgimage.svg')] bg-contain">
-      <Toaster />
+      <Toaster position='top-right' />
       <Routes>
         <Route path='/' element={authUser ? <HomePage/> : <Navigate to="/login" />} />
         <Route path='/login' element={!authUser ? <LoginPage/> : <Navigate to="/"/>} />

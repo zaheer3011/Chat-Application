@@ -4,13 +4,19 @@ import toast from "react-hot-toast";
 import React from "react";
 import { io } from "socket.io-client";
 
-
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 axios.defaults.baseURL = backendUrl;
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+
+     useEffect(() => {
+        if(token) {
+            axios.defaults.headers.common['token'] = token;
+        }
+        checkAuth()
+    }, [])
 
     const [token, setToken] = useState(localStorage.getItem("token"));
     const [authUser, setAuthUser] = useState(null);
@@ -48,7 +54,7 @@ export const AuthProvider = ({ children }) => {
             }
 
             else {
-                toast.error(error.message);
+                toast.error(data.message);
             }
         }
 
@@ -78,7 +84,7 @@ export const AuthProvider = ({ children }) => {
         const { data } = await axios.put("/api/auth/update-profile", body);
         if(data.success) {
             setAuthUser(data.user);
-            toast.success("Profile updated successfully")
+            toast.success(data.message)
          }
         }
 
@@ -93,7 +99,7 @@ export const AuthProvider = ({ children }) => {
        
         try {
              if(!userData || socket?.connected) return;
-        const newSocket = io(backendUrl, {
+            const newSocket = io(backendUrl, {
             query: {
                 userId: userData._id,
             }
@@ -102,6 +108,7 @@ export const AuthProvider = ({ children }) => {
         setSocket(newSocket);
 
         newSocket.on("getOnlineUsers", (userIds) => {
+            console.log("Online users", userIds)
             setOnlineUsers(userIds);
         })
         }
@@ -112,14 +119,6 @@ export const AuthProvider = ({ children }) => {
         }
 
     }
-
-    useEffect(() => {
-        if(token) {
-            axios.defaults.headers.common['token'] = token;
-        }
-        checkAuth()
-    }, [])
-
 
     const value = {
         axios, 

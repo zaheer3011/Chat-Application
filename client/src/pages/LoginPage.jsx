@@ -4,7 +4,7 @@ import { AuthContext } from '../../context/AuthContext';
 
 const LoginPage = () => {
 
-  const [currState, setCurrState] = useState("Sign up");
+  const [currState, setCurrState] = useState("SignUp");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,12 +16,12 @@ const LoginPage = () => {
   const onSubmitHandler = (event) => {
     event.preventDefault();
 
-    if(currState === 'Sign up' && !isDataSubmitted) {
+    if(currState === 'SignUp' && !isDataSubmitted) {
       setIsDataSubmitted(true);
       return;
     }
 
-    login(currState === 'Sign up' ? 'signup' : 'login', {fullName, email, password, bio})
+    login(currState === 'SignUp' ? 'SignUp' : 'login', {fullName, email, password, bio})
   }
 
   return (
@@ -34,7 +34,7 @@ const LoginPage = () => {
           
         </h2>
 
-       {currState === 'Sign up' && !isDataSubmitted && (
+       {currState === 'SignUp' && !isDataSubmitted && (
           <input onChange={(e) => setFullName(e.target.value)} value={fullName} type="text" placeholder='Full Name' className='p-2 border border-gray-500 rounded-md focus:outline-none' required/>
        )}
 
@@ -46,11 +46,11 @@ const LoginPage = () => {
          </>
        )}
 
-        {currState === 'Sign up' && isDataSubmitted && (
+        {currState === 'SignUp' && isDataSubmitted && (
             <textarea onChange={(e)=>setBio(e.target.value)} value={bio} rows={4} className='p-2 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500' placeholder='provide a short bio...' required></textarea>
 
           )}
-          <button type='submit' className='py-3 bg-gradient-to-r from-purple-400 to-violet-600 text-white rounded-md cursor-pointer'>{currState === 'Sign up' ? 'Create Account' : 'Login Now'}</button> 
+          <button type='submit' className='py-3 bg-gradient-to-r from-purple-400 to-violet-600 text-white rounded-md cursor-pointer'>{currState === 'Signup' ? 'Create Account' : 'Login Now'}</button> 
 
           <div className='flex items-center gap-2 text-sm text-gray-500'>
             <input type="checkbox" className='cursor-pointer'/>
@@ -58,7 +58,7 @@ const LoginPage = () => {
           </div>
 
           <div className='flex flex-col gap-2'>
-            {currState === 'Sign up' ? (
+            {currState === 'SignUp' ? (
               <p className='text-sm text-gray-600'>Already have an account? <span onClick={()=>{setCurrState('Login'); setIsDataSubmitted(false)}} className='font-medium text-violet-500 cursor-pointer'>Login here</span></p>
             ) : (
               <p className='text-sm text-gray-600'>Create an account <span onClick={()=>setCurrState("Sign up")} className='font-medium text-violet-500 cursor-pointer'>click here</span></p>

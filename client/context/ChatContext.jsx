@@ -7,7 +7,7 @@ export const ChatContext = createContext();
 
 export const ChatProvider = ({children}) => {
 
-    const[message, setMessage] = useState([]);
+    const[messages, setMessages] = useState([]);
     const[users, setUsers] = useState([]);
     const[selectedUser, setSelectedUser] = useState(null);
     const[unSeenMessage, setUnSeenMessage] = useState({});
@@ -17,7 +17,7 @@ export const ChatProvider = ({children}) => {
 
     const getUsers = async () => {
         try {
-            const { data } = await axios.get("/api/messages/users");
+            const { data } = await axios.get(`/api/messages/users`);
             if(data.success) {
                 setUsers(data.users)
                 setUnSeenMessage(data.unSeenMessages);
@@ -36,7 +36,7 @@ export const ChatProvider = ({children}) => {
         try {
             const { data } = await axios.get(`/api/messages/${userId}`);
             if(data.success) {
-                setMessage(data.message);
+                setMessages(data.message);
             }
         }
 
@@ -50,9 +50,11 @@ export const ChatProvider = ({children}) => {
     const sendMessage = async (messageData) => {
         try {
 
+            if(!selectedUser) return;
+
             const { data } = await axios.post(`/api/messages/send/${selectedUser._id}`, messageData);
             if(data.success) {
-                setMessage((prevMessages) => [...prevMessages, data.newMessage ])
+                setMessages((prevMessages) => [...prevMessages, data.newMessage ])
             }
 
             else {
@@ -71,11 +73,11 @@ export const ChatProvider = ({children}) => {
     const SubscribeToMessages = async () => {
         if(!socket) return;
 
-        socket.on("newMessage", (newMessage) => {
+        socket.on("newMessage", async (newMessage) => {
             if(selectedUser && newMessage.senderId === selectedUser._id) {
                 newMessage.seen = true;
-                setMessage((prevMessages) => [...prevMessages, newMessage]);
-                axios.put(`/api/messages/mark/${newMessage._id}`);
+                setMessages((prevMessages) => [...prevMessages, newMessage]);
+                await axios.put(`/api/messages/mark/${newMessage._id}`);
             }
             else {
                 setUnSeenMessage((prevUnSeenMessages) =>({
@@ -97,7 +99,7 @@ export const ChatProvider = ({children}) => {
     }, [socket, selectedUser])
 
     const value = {
-        message, users, selectedUser, getUsers, getMessages, sendMessage, setSelectedUser, unSeenMessage, setUnSeenMessage
+        messages, users, selectedUser, getUsers, getMessages, sendMessage, setSelectedUser, unSeenMessage, setUnSeenMessage
     }
 
     return (
